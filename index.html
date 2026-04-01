@@ -1,0 +1,406 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.app {
+  display: flex; height: 100vh; min-height: 600px;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  transition: background 0.25s, color 0.25s;
+  --bg-page: #f5f4f0;
+  --bg-sidebar: #eeede8;
+  --bg-main: #ffffff;
+  --bg-secondary: #f1f0eb;
+  --bg-hover: #e8e7e2;
+  --text-primary: #1a1a1a;
+  --text-secondary: #666660;
+  --text-hint: #999993;
+  --border: rgba(0,0,0,0.1);
+  --border-md: rgba(0,0,0,0.18);
+  --chip-active-bg: #1a1a1a;
+  --chip-active-text: #ffffff;
+  --new-btn-bg: #1a1a1a;
+  --new-btn-text: #ffffff;
+  --thumb-dark: #1c1c1c;
+  --card-bg: #ffffff;
+}
+.app.dark {
+  --bg-page: #111110;
+  --bg-sidebar: #1a1a18;
+  --bg-main: #1e1e1c;
+  --bg-secondary: #252522;
+  --bg-hover: #2e2e2b;
+  --text-primary: #e8e7e2;
+  --text-secondary: #999993;
+  --text-hint: #666660;
+  --border: rgba(255,255,255,0.09);
+  --border-md: rgba(255,255,255,0.15);
+  --chip-active-bg: #e8e7e2;
+  --chip-active-text: #1a1a1a;
+  --new-btn-bg: #e8e7e2;
+  --new-btn-text: #1a1a1a;
+  --card-bg: #252522;
+}
+.sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--bg-sidebar);
+  border-right: 0.5px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 16px 0; overflow: hidden;
+  transition: width 0.2s, min-width 0.2s, background 0.25s;
+}
+.sidebar.collapsed { width: 0; min-width: 0; padding: 0; }
+.sidebar-logo {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px 16px;
+  border-bottom: 0.5px solid var(--border);
+  margin-bottom: 8px;
+}
+.sidebar-logo span { font-size: 18px; font-weight: 500; color: var(--text-primary); }
+.collapse-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-secondary); font-size: 16px; padding: 4px 6px;
+  border-radius: 6px; transition: background 0.1s;
+}
+.collapse-btn:hover { background: var(--bg-hover); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px; cursor: pointer;
+  color: var(--text-secondary); font-size: 14px;
+  white-space: nowrap; transition: background 0.1s, color 0.1s;
+}
+.nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-item.active { background: var(--bg-hover); color: var(--text-primary); }
+.nav-icon { font-size: 15px; width: 20px; text-align: center; }
+.nav-item-sub {
+  flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 8px 16px 8px 46px; position: relative;
+}
+.nav-item-sub .nav-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); }
+.sub-title { font-size: 14px; color: var(--text-primary); }
+.sub-desc { font-size: 12px; color: var(--text-secondary); }
+.nav-divider { margin: 8px 0; border: none; border-top: 0.5px solid var(--border); }
+.recent-label { font-size: 12px; color: var(--text-secondary); padding: 8px 16px 4px; }
+.sidebar-bottom {
+  margin-top: auto; padding: 12px 16px;
+  border-top: 0.5px solid var(--border);
+}
+.first-app-btn {
+  width: 100%; padding: 9px 14px;
+  background: none;
+  border: 0.5px solid var(--border-md);
+  border-radius: 8px;
+  color: var(--text-secondary); font-size: 13px;
+  cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 8px;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+  white-space: nowrap;
+}
+.first-app-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border-md); }
+.first-app-btn .fa-icon { font-size: 15px; }
+.main {
+  flex: 1; overflow-y: auto;
+  padding: 32px 40px;
+  background: var(--bg-main);
+  transition: background 0.25s;
+}
+.main-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px;
+}
+.main-title { font-size: 24px; font-weight: 500; color: var(--text-primary); }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.theme-btn {
+  background: none;
+  border: 0.5px solid var(--border-md);
+  border-radius: 8px;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px;
+  transition: background 0.1s, border-color 0.1s;
+  color: var(--text-primary);
+}
+.theme-btn:hover { background: var(--bg-secondary); }
+.new-btn {
+  background: var(--new-btn-bg); color: var(--new-btn-text);
+  border: none; border-radius: 8px;
+  padding: 8px 16px; font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: opacity 0.1s, background 0.25s, color 0.25s;
+}
+.new-btn:hover { opacity: 0.85; }
+.tabs { display: flex; margin-bottom: 20px; border-bottom: 0.5px solid var(--border); }
+.tab {
+  padding: 8px 16px; font-size: 14px; cursor: pointer;
+  color: var(--text-secondary); border-bottom: 2px solid transparent;
+  margin-bottom: -0.5px; transition: color 0.1s;
+}
+.tab.active { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+.tab:hover { color: var(--text-primary); }
+.filter-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+.chip {
+  padding: 6px 14px; border-radius: 999px; font-size: 13px;
+  cursor: pointer; transition: all 0.15s;
+  border: 0.5px solid var(--border-md);
+  color: var(--text-secondary);
+  background: none;
+}
+.chip.active {
+  background: var(--chip-active-bg); color: var(--chip-active-text);
+  border-color: var(--chip-active-bg);
+}
+.chip:hover:not(.active) { background: var(--bg-secondary); color: var(--text-primary); }
+.cards-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+}
+.card {
+  border-radius: 12px; border: 0.5px solid var(--border);
+  overflow: hidden; cursor: pointer;
+  background: var(--card-bg);
+  transition: transform 0.15s, border-color 0.15s, background 0.25s;
+}
+.card:hover { transform: translateY(-2px); border-color: var(--border-md); }
+.card-thumb { height: 160px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+.card-thumb.dark-bg { background: #1c1c1c; }
+.card-thumb.blue-bg { background: #dbeafe; }
+.card-thumb.purple-bg { background: #ede9fe; }
+.card-thumb.teal-bg { background: #ccfbf1; }
+.card-thumb.amber-bg { background: #fef3c7; }
+.card-label { padding: 12px 14px; font-size: 13px; color: var(--text-primary); }
+
+.thumb-writing { background: #1c1c1c; width:100%; height:100%; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:20px; gap:8px; }
+.tw-tag { color:#7ee8a2; font-size:11px; font-family:monospace; }
+.tw-highlight { background:#22c55e; color:#fff; padding:4px 10px; border-radius:4px; font-size:14px; font-weight:500; }
+.tw-body { color:#888; font-size:11px; line-height:1.5; }
+
+.thumb-prd { width:100%; height:100%; position:relative; display:flex; align-items:center; justify-content:center; }
+.prd-badge { position:absolute; left:20px; top:50%; transform:translateY(-50%); background:#93c5fd; color:#1e3a8a; font-size:13px; font-weight:500; padding:6px 12px; border-radius:6px; }
+.prd-window { position:absolute; right:16px; top:20px; bottom:20px; width:130px; background:#fff; border-radius:8px; border:1px solid #e2e8f0; padding:8px; display:flex; flex-direction:column; gap:4px; }
+.prd-bar { height:6px; background:#bfdbfe; border-radius:2px; }
+.prd-bar.short { width:60%; }
+.prd-btn-row { margin-top:auto; display:flex; justify-content:flex-end; }
+.prd-btn { background:#3b82f6; color:#fff; font-size:10px; padding:3px 8px; border-radius:4px; }
+
+.thumb-slack { width:100%; height:100%; padding:16px; display:flex; flex-direction:column; gap:8px; }
+.slack-search { display:flex; align-items:center; gap:6px; background:#fff; border-radius:6px; padding:6px 10px; border:1px solid #e2e8f0; font-size:12px; color:#64748b; }
+.slack-tag { display:flex; align-items:center; gap:4px; font-size:11px; color:#4f46e5; font-weight:500; }
+.slack-tag::before { content:'#'; }
+
+.thumb-note { width:100%; height:100%; padding:20px; display:flex; align-items:center; justify-content:center; gap:16px; }
+.note-raw { background:#fff; border-radius:6px; border:1px solid #e2e8f0; width:70px; height:90px; padding:8px; display:flex; flex-direction:column; gap:4px; }
+.note-line { height:3px; background:#94a3b8; border-radius:2px; }
+.note-line.short { width:60%; }
+.note-arrow { color:#94a3b8; font-size:16px; }
+.note-clean { background:#fff; border-radius:6px; border:1px solid #e2e8f0; width:70px; height:90px; padding:8px; display:flex; flex-direction:column; gap:3px; }
+.note-dotline { height:2px; background:#cbd5e1; border-radius:2px; }
+
+.thumb-brainstorm { width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+.cloud-shape { width:100px; height:70px; background:#e0f2fe; border-radius:50px; display:flex; align-items:center; justify-content:center; font-size:24px; color:#0284c7; }
+
+.thumb-flashcard { width:100%; height:100%; display:flex; align-items:center; justify-content:center; position:relative; }
+.fc-card { width:90px; height:60px; background:#fff; border-radius:8px; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; position:absolute; }
+.fc-card.front { transform:rotate(-4deg) translateX(-20px); z-index:1; font-size:18px; color:#1a1a1a; }
+.fc-card.back { transform:rotate(4deg) translateX(20px); font-size:13px; color:#94a3b8; }
+
+#expand-btn-wrap { display:none; margin-bottom:16px; }
+</style>
+
+<div class="app" id="app">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span>Claude</span>
+      <button class="collapse-btn" onclick="toggleSidebar()">⊟</button>
+    </div>
+
+    <div class="nav-item" onclick="sendPrompt('새 채팅 시작')">
+      <span class="nav-icon">+</span> 새 채팅
+    </div>
+    <div class="nav-item" onclick="sendPrompt('대화 검색')">
+      <span class="nav-icon">⌕</span> 검색
+    </div>
+    <div class="nav-item" onclick="sendPrompt('사용자 지정 설정')">
+      <span class="nav-icon">⊙</span> 사용자 지정
+    </div>
+
+    <hr class="nav-divider">
+
+    <div class="nav-item nav-item-sub">
+      <span class="nav-icon">🗨</span>
+      <span class="sub-title">채팅</span>
+      <span class="sub-desc">모든 대화를 빠르게 찾기</span>
+    </div>
+    <div class="nav-item nav-item-sub">
+      <span class="nav-icon">⊡</span>
+      <span class="sub-title">프로젝트</span>
+      <span class="sub-desc">파일 및 지침 공유</span>
+    </div>
+    <div class="nav-item nav-item-sub active">
+      <span class="nav-icon">⊛</span>
+      <span class="sub-title">아티팩트</span>
+      <span class="sub-desc">앱 및 시각 자료 만들기</span>
+    </div>
+    <div class="nav-item nav-item-sub">
+      <span class="nav-icon">&lt;/&gt;</span>
+      <span class="sub-title">코드</span>
+      <span class="sub-desc">어디서나 Claude와 코딩하기</span>
+    </div>
+
+    <hr class="nav-divider">
+    <div class="recent-label">최근 항목</div>
+    <div class="nav-item" style="font-size:13px;" onclick="sendPrompt('Claude와의 첫 대화 보기')">Claude와의 첫 대화</div>
+
+    <div class="sidebar-bottom">
+      <button class="first-app-btn" onclick="sendPrompt('첫 번째 앱 만들기')">
+        <span class="fa-icon">✦</span>
+        First app
+      </button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div id="expand-btn-wrap">
+      <button class="collapse-btn" style="border:0.5px solid var(--border); padding:6px 10px;" onclick="toggleSidebar()">☰</button>
+    </div>
+
+    <div class="main-header">
+      <h1 class="main-title">아티팩트</h1>
+      <div class="header-right">
+        <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="다크/라이트 모드 전환">🌙</button>
+        <button class="new-btn" onclick="sendPrompt('새 아티팩트 만들기')">새 아티팩트</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="setTab(this)">영감</div>
+      <div class="tab" onclick="setTab(this)">내 아티팩트</div>
+    </div>
+
+    <div class="filter-chips">
+      <div class="chip active" onclick="setChip(this)">전체</div>
+      <div class="chip" onclick="setChip(this)">새로운 것 배우기</div>
+      <div class="chip" onclick="setChip(this)">라이프 핵</div>
+      <div class="chip" onclick="setChip(this)">게임하기</div>
+      <div class="chip" onclick="setChip(this)">창의적으로 생각하기</div>
+      <div class="chip" onclick="setChip(this)">휴식하기</div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card" onclick="sendPrompt('글쓰기 에디터 아티팩트 만들기')">
+        <div class="card-thumb dark-bg">
+          <div class="thumb-writing">
+            <span class="tw-tag">me and my collegue</span>
+            <span class="tw-highlight">my colleague and I</span>
+            <span class="tw-body">Use 'I' instead of 'me' as the subject, put the other person first, and correct the spelling of 'colleague'</span>
+          </div>
+        </div>
+        <div class="card-label">글쓰기 에디터</div>
+      </div>
+
+      <div class="card" onclick="sendPrompt('PRD를 프로토타입으로 변환하는 아티팩트 만들기')">
+        <div class="card-thumb blue-bg">
+          <div class="thumb-prd">
+            <div class="prd-badge">PRD</div>
+            <div class="prd-window">
+              <div class="prd-bar"></div>
+              <div class="prd-bar short"></div>
+              <div class="prd-bar"></div>
+              <div class="prd-bar short"></div>
+              <div class="prd-btn-row"><span class="prd-btn">·</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-label">PRD를 프로토타입으로</div>
+      </div>
+
+      <div class="card" onclick="sendPrompt('Slack 프로젝트 인사이트 아티팩트 만들기')">
+        <div class="card-thumb purple-bg">
+          <div class="thumb-slack">
+            <div class="slack-search">
+              <span style="font-size:13px;">🔍</span>
+              <span>onboarding</span>
+            </div>
+            <div class="slack-tag">ux-feedback</div>
+            <div class="slack-tag">proj-onboarding</div>
+          </div>
+        </div>
+        <div class="card-label">Slack 프로젝트 인사이트</div>
+      </div>
+
+      <div class="card" onclick="sendPrompt('원시 노트 변환기 아티팩트 만들기')">
+        <div class="card-thumb teal-bg">
+          <div class="thumb-note">
+            <div class="note-raw">
+              <div class="note-line"></div><div class="note-line short"></div>
+              <div class="note-line"></div><div class="note-line short"></div>
+              <div class="note-line"></div>
+            </div>
+            <span class="note-arrow">→</span>
+            <div class="note-clean">
+              <div class="note-dotline"></div>
+              <div class="note-dotline" style="width:80%"></div>
+              <div class="note-dotline"></div>
+              <div class="note-dotline" style="width:70%"></div>
+              <div class="note-dotline" style="width:90%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-label">원시 노트 변환기</div>
+      </div>
+
+      <div class="card" onclick="sendPrompt('브레인스토밍 아이디어 생성기 아티팩트 만들기')">
+        <div class="card-thumb blue-bg">
+          <div class="thumb-brainstorm">
+            <div class="cloud-shape">?</div>
+          </div>
+        </div>
+        <div class="card-label">브레인스토밍 아이디어 생성기</div>
+      </div>
+
+      <div class="card" onclick="sendPrompt('플래시카드 아티팩트 만들기')">
+        <div class="card-thumb amber-bg">
+          <div class="thumb-flashcard">
+            <div class="fc-card front">你好</div>
+            <div class="fc-card back">hola</div>
+          </div>
+        </div>
+        <div class="card-label">플래시카드</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let isDark = false;
+function toggleTheme() {
+  isDark = !isDark;
+  const app = document.getElementById('app');
+  const btn = document.getElementById('themeBtn');
+  if (isDark) {
+    app.classList.add('dark');
+    btn.textContent = '☀';
+    btn.title = '라이트 모드로 전환';
+  } else {
+    app.classList.remove('dark');
+    btn.textContent = '🌙';
+    btn.title = '다크 모드로 전환';
+  }
+}
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const eb = document.getElementById('expand-btn-wrap');
+  if (sb.classList.contains('collapsed')) {
+    sb.classList.remove('collapsed');
+    eb.style.display = 'none';
+  } else {
+    sb.classList.add('collapsed');
+    eb.style.display = 'block';
+  }
+}
+function setTab(el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+function setChip(el) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
